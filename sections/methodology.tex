@@ -1,0 +1,36 @@
+\section{PyHealth 2.0} \label{sec:methodology}
+
+\begin{figure*}[p]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figs/PyHealthFramework.drawio.png}
+    \caption{\textbf{PyHealth Overview.} PyHealth provides a comprehensive end-to-end pipeline for healthcare AI development spanning all aspects of clinical modeling. Starting from (a) standardized data structures (pyhealth.data) and (b) flexible data transformations (pyhealth.processors), we accommodate diverse clinical datasets through (c) memory-efficient lazy-loaded dataset loading (pyhealth.datasets) and (d) optimized task-specific ML processing for creating trainable formats (pyhealth.tasks). The framework supports (e) baseline model benchmarking (pyhealth.models) and (f) comprehensive evaluation metrics for fairness, uncertainty quantification, and interpretability—all critical for clinical deployment (pyhealth.metrics). For post-training utility, we provide (g) model interpretation tools (pyhealth.interpret), (h) uncertainty quantification via calibration and conformal prediction (pyhealth.calib), and (i) medical code translation and lookup across hospital coding standards (pyhealth.medcode).}
+    \label{fig:pyhealth_framework}
+\end{figure*}
+
+PyHealth 2.0 currently consists of 9 major modules for comprehensive clinical model deployment, spanning from raw data processing to complex model evaluation, as shown in Figure \ref{fig:pyhealth_framework}. The PyHealth modules can be organized within two separate aspects of deep learning: model training and model evaluation. Each module has a set of base APIs that can be extended to support custom workflows.
+
+
+\textbf{Model Training.} At its core, model training requires processing raw data into a trainable format (i.e torch tensors). To do so, PyHealth supports the following modules to take a raw dataset and perform training in 7 lines of code as shown in Figure \ref{fig:pyhealth_benefits}.
+
+\textbf{pyhealth.data} provides a flexible 2-layer hierarchical data structure. Like the MEDs schema \citep{arnrich2024medical_meds_standard}, everything is organized around patients, where each Patient contains a set of Event objects. Unlike MEDs, PyHealth makes no assumptions about dates, data types, or formats, enabling support for diverse clinical datasets including signals, images, structured EHR, and other modalities. For datasets without patient\_id, each sample or row is treated as a Patient with a single event.
+
+\textbf{pyhealth.processors} enables rapid transformation between data types through normalization, tokenization, and other clinical model requirements. Most processors support direct translation of continuous or discrete variables into torch tensors for training.
+
+\textbf{pyhealth.datasets} introduces an optimized lazy-loading solution in PyHealth 2.0 for both dataset exploration and task construction. By loading each patient into memory only when needed, entire dataset tables load nearly instantaneously while ML task processing dynamically adapts to different memory constraints. As task processing can be expensive across millions of events, our dataset class supports parallel task processing, enabling massive speedups as shown in Figure \ref{fig:pyhealth_performance}.
+
+\textbf{pyhealth.tasks} provides a simple, readable interface for defining diverse machine learning tasks through three components: (1) an input schema specifying expected inputs and pyhealth.processors for sample transformation, (2) an output schema defining the objective (generation, classification, etc.), and (3) a call function describing the sample construction process (feature inclusion, engineering, transformations, etc.). This design ensures that practitioners can immediately understand the inputs, outputs, and feature inclusion logic of any clinical ML task simply by reading its implementation. Once defined, the set\_task() function performs this task transformation in parallel, generating a SampleDataset object that inherits from a PyTorch Lightning streaming dataset class to ensure memory-efficient data iteration \citep{litdata2023}.
+
+\textbf{pyhealth.models} are custom PyTorch \citep{paszke2019pytorch} models, making them interchangeable with any PyTorch model while providing the modularity needed to transition between frameworks. This design enables direct compatibility with distributed training frameworks such as PyTorch Lightning \citep{falcon2019pytorch_lightning}. 
+
+
+\textbf{Model Evaluation.} PyHealth offers a variety of ways of evaluating a model from interpretability, predictive performance, uncertainty quantification, to even translating medical codes to better understand a model's inputs. Below, we discuss each of the modules that enable comprehensive evaluation of a deep clinical model.
+
+\textbf{pyhealth.metrics} offers comprehensive model evaluation beyond standard classification metrics for binary, multiclass, and multilabel settings. The module includes fairness metrics, interpretability metrics, and uncertainty quantification metrics to assess how fair, interpretable, and well-calibrated models are—critical considerations for clinical deployment.
+
+\textbf{pyhealth.interpret} provides qualitative feature attribution analysis to complement quantitative evaluation. Interpreting deep learning models typically requires direct layer access (attention weights, convolution feature maps, intermediate gradients), specific input formatting, or navigation of incompatible dependencies across libraries like SHAP \citep{lundberg2017unifiedapproachinterpretingmodel_shap} and Captum \citep{kokhlikyan2020captum}. To address this, we directly implement popular interpretability approaches—including Attention-Grad \citep{chefer2021genericattentionmodelexplainabilityinterpreting_attngrad}, GIM \citep{edin2025gimimprovedinterpretabilitylarge_GIM}, DeepLift \citep{shrikumar2017deeplift}, and SHAP \citep{lundberg2017unifiedapproachinterpretingmodel_shap}—for seamless integration with clinical models.
+
+\textbf{pyhealth.calib} addresses uncertainty quantification, which is critical for deployment in high-risk clinical settings. The module supports multiple techniques including model calibration \citep{wang2023modelcalibration, guo2017calibration} and conformal prediction \citep{angelopoulos2023conformal}.
+
+\textbf{pyhealth.medcode} handles medical coding standard translations. Clinical data uses various standards, most commonly diagnosis codes like International Classification of Diseases (ICD) \citep{cartwright2013icd} and Clinical Classification Software (CCS) \citep{wei2017evaluating_ccsm}, or drug codes like ATC \citep{miller1995new_atc}, RXNorm \citep{nelson2011normalized_rxnorm}, and NDC \citep{simonaitis2009using_ndc}. PyHealth supports direct translation between these ontologies plus definition and ancestor lookups for contextualizing code inputs and predictions.
+
+We further describe other implementation details in Appendix section \ref{appdx : dataloading and caching details} and how users can extend PyHealth for their own use cases in Appendix sections \ref{appdx: datasets}, \ref{appdx: tasks}, \ref{appdx: models}.

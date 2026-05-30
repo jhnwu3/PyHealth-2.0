@@ -1,0 +1,577 @@
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{PyHealth Datasets} \label{appdx: datasets}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PyHealth provides a comprehensive collection of healthcare datasets spanning multiple modalities and clinical domains. These datasets enable researchers to develop and evaluate machine learning models across diverse healthcare applications, from electronic health records to medical imaging, physiological signals, genomics, and clinical text. Each dataset is pre-processed and standardized to facilitate seamless integration with PyHealth's modeling and task frameworks.
+\begin{figure*}[h]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figs/PyHealthDatasetExample.drawio.png}
+    \caption{\textbf{PyHealth 2.0 Dataset Example.}  Defining a PyHealth dataset simply requires the inheritance of the (a) BaseDataset class and the definition of a (b) mimic3.yaml file for direct deployment.}
+    \label{fig: dataset example}
+   \vspace{-0.3cm}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of PyHealth Dataset Categories}
+\label{tab:dataset_overview}
+\begin{tabularx}{\textwidth}{lcp{0.6\textwidth}}
+\toprule
+\textbf{Category} & \textbf{Count} & \textbf{Description} \\
+\midrule
+EHR Datasets & 7 & Electronic health records from ICU and hospital settings, including MIMIC-III/IV, eICU, and standardized OMOP formats \\
+\midrule
+Medical Imaging & 3 & Chest X-ray datasets for disease classification and COVID-19 detection \\
+\midrule
+Physiological Signals & 8 & EEG, ECG, and heart sound recordings for sleep staging, seizure detection, and cardiac monitoring \\
+\midrule
+Genomics & 3 & Genetic variant and cancer mutation databases for pathogenicity prediction and survival analysis \\
+\midrule
+Clinical Text & 1 & Medical transcription dataset for specialty classification \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{EHR Datasets}
+
+Electronic health record (EHR) datasets form the foundation of healthcare AI research, providing rich longitudinal patient data including diagnoses, procedures, medications, laboratory results, and clinical notes. PyHealth supports major publicly available EHR databases from intensive care units and broader hospital settings, along with standardized formats like OMOP that enable cross-institutional research.
+
+\begin{table*}[htbp]
+\centering
+\caption{EHR Datasets in PyHealth}
+\label{tab:ehr_datasets}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Dataset} & \textbf{Description} & \textbf{Data Type} & \textbf{Key Features} \\
+\midrule
+MIMIC3Dataset & MIMIC-III Clinical Database v1.4 \cite{johnson2016mimiciii} & EHR (ICU) & 46K+ patients, diagnoses, procedures, prescriptions, lab events, clinical notes \\
+\midrule
+MIMIC4Dataset & MIMIC-IV Clinical Database v2.0+ \cite{johnson2023mimic4} & EHR (Hospital + ICU) & 300K+ patients, improved de-identification, expanded tables \\
+\midrule
+eICUDataset & eICU Collaborative Research Database \cite{pollard2018eicu} & EHR (ICU) & 200K+ ICU stays, 335 hospitals, diagnoses, medications, treatments \\
+\midrule
+OMOPDataset & OMOP Common Data Model format \cite{hripcsak2015omop} & EHR (Standardized) & Supports any OMOP-formatted data \\
+\midrule
+MIMICExtractDataset & MIMIC-Extract preprocessed benchmark \cite{wang2020mimicextract} & EHR (Preprocessed) & Pre-processed features, standardized cohorts \\
+\midrule
+EHRShotDataset & EHRShot benchmark dataset \cite{wornow2023ehrshot} & EHR (Benchmark) & 15 predictive tasks \\
+\midrule
+Support2Dataset & SUPPORT Study II survival data \cite{knaus1995support} & EHR (Survival) & 9,105 patients, survival outcomes \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Medical Imaging Datasets}
+
+Medical imaging datasets enable the development of computer vision models for diagnostic support. PyHealth provides access to large-scale chest X-ray collections annotated with disease labels, supporting both single-label and multi-label classification tasks for thoracic pathologies and infectious diseases.
+
+\begin{table*}[htbp]
+\centering
+\caption{Medical Imaging Datasets in PyHealth}
+\label{tab:imaging_datasets}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Dataset} & \textbf{Description} & \textbf{Data Type} & \textbf{Key Features} \\
+\midrule
+ChestXray14Dataset & NIH ChestX-ray14 Dataset \cite{wang2017chestxray14} & Chest X-ray & 112K images, 14 disease labels \\
+\midrule
+COVID19CXRDataset & COVID-19 Chest X-ray Dataset \cite{cohen2020covid19cxr} & Chest X-ray & COVID-19/Normal/Pneumonia classification \\
+\midrule
+MIMICCXRDataset & MIMIC-CXR Chest X-ray Database \cite{johnson2019mimic_cxr} & Chest X-ray & 377K images, linked to MIMIC-IV \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Physiological Signal Datasets}
+
+Physiological signal datasets capture time-series recordings of brain activity (EEG), cardiac rhythms (ECG), and heart sounds (PCG). These datasets support the development of deep learning models for automated sleep staging, seizure detection, cardiac arrhythmia classification, and other diagnostic tasks that traditionally require expert manual annotation.
+
+\begin{table*}[htbp]
+\centering
+\caption{Physiological Signal Datasets in PyHealth}
+\label{tab:signal_datasets}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Dataset} & \textbf{Description} & \textbf{Data Type} & \textbf{Key Features} \\
+\midrule
+SleepEDFDataset & Sleep-EDF Database Expanded \cite{kemp2000sleepedf} & EEG (Sleep) & 197 recordings, 5 sleep stages \\
+\midrule
+ISRUCDataset & ISRUC-Sleep Dataset \cite{khalighi2016isruc} & EEG (Sleep) & 100 subjects, 6-channel EEG, dual expert annotations \\
+\midrule
+SHHSDataset & Sleep Heart Health Study \cite{quan1997shhs} & EEG (Sleep) & 6K+ recordings, cardiovascular outcomes \\
+\midrule
+TUABDataset & TUH Abnormal EEG Corpus \cite{obeid2016tuab} & EEG (Clinical) & Abnormal vs normal EEG classification \\
+\midrule
+TUEVDataset & TUH EEG Events Corpus \cite{shah2018tuev} & EEG (Events) & EEG event detection, 6 event classes \\
+\midrule
+CardiologyDataset \cite{PhysioNet-challenge-2020-1.0.2_Cardiology} & Cardiology ECG Dataset & ECG & Multiple arrhythmia types, 12-lead ECG \\
+\midrule
+BMDHSDataset  \cite{ali2024buetmultidiseaseheartsound_bmd_hs} & BMD Heart Sound Dataset & PCG (Audio) & Heart valve disease, 8 recordings/patient \\
+\midrule
+DREAMTDataset \cite{PhysioNet-dreamt-2.1.0} & DREAMT Sleep Dataset & EEG (Sleep) & Multi-channel polysomnography \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Genomics Datasets}
+Genomics datasets provide genetic and molecular information for precision medicine applications. These include variant databases with clinical significance annotations, somatic mutation catalogs from cancer patients, and multi-omics datasets linking genomic profiles to patient outcomes. Such datasets enable the development of models for pathogenicity prediction, mutation burden estimation, and survival analysis. From our team of PyHealth researchers, we contribute 3 different benchmarks that compose of our prostate cancer variant benchmark \citep{tavara2025prostate_varbench}.
+
+\begin{table*}[htbp]
+\centering
+\caption{Genomics Datasets in PyHealth}
+\label{tab:genomics_datasets}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Dataset} & \textbf{Description} & \textbf{Data Type} & \textbf{Key Features} \\
+\midrule
+ClinVarDataset & ClinVar Genetic Variant Database \cite{landrum2018clinvar} & Variants & Clinical significance classification \\
+\midrule
+COSMICDataset & COSMIC Cancer Mutation Database \cite{tate2019cosmic} & Mutations & Somatic mutations, FATHMM pathogenicity \\
+\midrule
+TCGAPRADDataset & TCGA Prostate Adenocarcinoma \cite{tcga2015prad} & Multi-omics & Mutations, clinical data, survival \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Clinical Text Dataset}
+
+Clinical text datasets contain unstructured medical narratives such as discharge summaries, radiology reports, and operative notes. These enable natural language processing research for medical specialty classification, named entity recognition, and clinical information extraction tasks.
+
+\begin{table*}[htbp]
+\centering
+\caption{Clinical Text Dataset in PyHealth}
+\label{tab:text_datasets}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Dataset} & \textbf{Description} & \textbf{Data Type} & \textbf{Key Features} \\
+\midrule
+MedicalTranscriptionsDataset & MTSamples Medical Transcriptions & Text & Medical specialty classification \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{PyHealth Tasks} \label{appdx: tasks}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PyHealth provides a diverse collection of pre-defined clinical prediction tasks that transform raw healthcare data into machine learning-ready formats. These tasks implement standardized data preprocessing pipelines, feature extraction, and label generation for common healthcare prediction objectives. Each task is designed to work seamlessly with specific datasets and supports various model architectures through a unified interface.
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of PyHealth Task Categories}
+\label{tab:task_overview}
+\begin{tabularx}{\textwidth}{lcp{0.6\textwidth}}
+\toprule
+\textbf{Task Category} & \textbf{Count} & \textbf{Description} \\
+\midrule
+Mortality Prediction & 9 & In-hospital and ICU mortality prediction across multiple EHR databases \\
+\midrule
+Readmission Prediction & 4 & 30-day and general readmission risk prediction \\
+\midrule
+Drug Recommendation & 2 & Medication combination recommendation with safety constraints \\
+\midrule
+Length of Stay & 4 & Hospital length of stay classification into discrete bins \\
+\midrule
+Sleep Staging & 4 & Automated sleep stage classification from EEG signals \\
+\midrule
+EEG Analysis & 2 & Abnormality detection and event classification \\
+\midrule
+Medical Imaging & 3 & Disease classification from chest X-rays \\
+\midrule
+Cardiology Detection & 5 & ECG-based cardiac condition identification \\
+\midrule
+Genomics/Cancer & 4 & Variant pathogenicity and cancer survival prediction \\
+\midrule
+Other Specialized & 6 & Benchmark suites, medical coding, and patient linkage \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Mortality Prediction Tasks}
+
+Mortality prediction tasks aim to identify patients at high risk of death during hospitalization or within a specified timeframe. These tasks are critical for clinical decision support, resource allocation, and early intervention. PyHealth supports mortality prediction across multiple EHR databases with varying feature representations, including structured codes, laboratory values, and multimodal data incorporating clinical notes and medical images.
+
+\begin{table*}[htbp]
+\centering
+\caption{Mortality Prediction Tasks in PyHealth}
+\label{tab:mortality_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+MortalityPredictionMIMIC3 & MIMIC-III & Binary & conditions, procedures, drugs \\
+\midrule
+MortalityPredictionMIMIC4 & MIMIC-IV & Binary & conditions, procedures, drugs \\
+\midrule
+MultimodalMortalityPrediction-MIMIC3 & MIMIC-III & Binary & conditions, procedures, drugs, clinical\_notes \\
+\midrule
+MultimodalMortalityPrediction-MIMIC4 & MIMIC-IV & Binary & conditions, procedures, drugs, discharge, radiology, labs, image \\
+\midrule
+MortalityPredictionEICU & eICU & Binary & conditions, procedures, drugs \\
+\midrule
+MortalityPredictionEICU2 & eICU & Binary & conditions (admissionDx), procedures (treatment) \\
+\midrule
+MortalityPredictionOMOP & OMOP & Binary & conditions, procedures, drugs \\
+\midrule
+MortalityPrediction-StageNetMIMIC4 & MIMIC-IV & Binary & icd\_codes (stagenet), labs (tensor) \\
+\midrule
+InHospitalMortalityMIMIC4 & MIMIC-IV & Binary & labs (timeseries) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Readmission Prediction Tasks}
+
+Hospital readmission prediction identifies patients likely to return to the hospital within a specified period (commonly 30 days) after discharge. Reducing preventable readmissions improves patient outcomes and reduces healthcare costs. These tasks leverage comprehensive patient histories including diagnoses, procedures, and medications to assess readmission risk.
+
+\begin{table*}[htbp]
+\centering
+\caption{Readmission Prediction Tasks in PyHealth}
+\label{tab:readmission_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+ReadmissionPredictionMIMIC3 & MIMIC-III & Binary & conditions, procedures, drugs \\
+\midrule
+Readmission30DaysMIMIC4 & MIMIC-IV & Binary & conditions, procedures, drugs \\
+\midrule
+readmission\_prediction\_eicu\_fn & eICU & Binary & conditions, procedures, drugs \\
+\midrule
+ReadmissionPredictionOMOP & OMOP & Binary & conditions, procedures, drugs \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Drug Recommendation Tasks}
+
+Drug recommendation tasks predict optimal medication combinations for patients based on their medical history and current conditions. These tasks are particularly challenging due to the need to avoid harmful drug-drug interactions (DDI) while maximizing therapeutic efficacy. The output is typically a multilabel prediction where multiple medications can be recommended simultaneously.
+
+\begin{table*}[htbp]
+\centering
+\caption{Drug Recommendation Tasks in PyHealth}
+\label{tab:drug_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+DrugRecommendationMIMIC3 & MIMIC-III & Multilabel & conditions, procedures, drugs\_hist (nested) \\
+\midrule
+DrugRecommendationMIMIC4 & MIMIC-IV & Multilabel & conditions, procedures, drugs\_hist (nested) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Length of Stay Prediction Tasks}
+
+Length of stay (LOS) prediction estimates how long a patient will remain hospitalized, typically discretized into clinically meaningful bins (e.g., 0-1 days, 1-2 days, etc.). Accurate LOS prediction supports hospital resource planning, bed management, and discharge planning. These tasks frame the problem as multiclass classification with 10 ordinal categories.
+
+\begin{table*}[htbp]
+\centering
+\caption{Length of Stay Prediction Tasks in PyHealth}
+\label{tab:los_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+LengthOfStayPredictionMIMIC3 & MIMIC-III & Multiclass (10) & conditions, procedures, drugs \\
+\midrule
+LengthOfStayPredictionMIMIC4 & MIMIC-IV & Multiclass (10) & conditions, procedures, drugs \\
+\midrule
+LengthOfStayPredictioneICU & eICU & Multiclass (10) & conditions, procedures, drugs \\
+\midrule
+LengthOfStayPredictionOMOP & OMOP & Multiclass (10) & conditions, procedures, drugs \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Sleep Staging Tasks}
+
+Sleep staging tasks classify EEG recordings into distinct sleep stages (Wake, N1, N2, N3, REM) following standard polysomnography scoring criteria. Automated sleep staging reduces the burden of manual annotation by sleep technologists and enables large-scale sleep research. These tasks process multi-channel EEG signals segmented into 30-second epochs.
+
+\begin{table*}[htbp]
+\centering
+\caption{Sleep Staging Tasks in PyHealth}
+\label{tab:sleep_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+sleep\_staging\_sleepedf\_fn & SleepEDF & Multiclass (5-6) & EEG signal epochs \\
+\midrule
+sleep\_staging\_isruc\_fn & ISRUC & Multiclass (5) & EEG signal epochs \\
+\midrule
+sleep\_staging\_shhs\_fn & SHHS & Multiclass (5) & EEG signal epochs \\
+\midrule
+SleepStagingSleepEDF & SleepEDF & Multiclass & EEG signal (class-based) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{EEG Analysis Tasks}
+
+EEG analysis tasks focus on detecting abnormalities and specific events in electroencephalography recordings. Abnormality detection classifies entire EEG recordings as normal or abnormal, supporting clinical screening workflows. Event detection identifies transient patterns such as seizures, spikes, and other neurological phenomena that require medical attention.
+
+\begin{table*}[htbp]
+\centering
+\caption{EEG Analysis Tasks in PyHealth}
+\label{tab:eeg_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+EEG\_isAbnormal\_fn & TUAB & Binary & 16-channel bipolar EEG \\
+\midrule
+EEGEventsTUEV & TUEV & Multiclass (6) & 16-channel bipolar EEG \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Medical Imaging Tasks}
+
+Medical imaging tasks apply computer vision techniques to diagnostic images, particularly chest X-rays. These tasks range from binary classification of single pathologies to multilabel classification where multiple conditions may be present simultaneously. They support radiologist workflow augmentation and automated screening in resource-limited settings.
+
+\begin{table*}[htbp]
+\centering
+\caption{Medical Imaging Tasks in PyHealth}
+\label{tab:imaging_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+ChestXray14BinaryClassification & ChestXray14 & Binary & X-ray image \\
+\midrule
+ChestXray14MultilabelClassification & ChestXray14 & Multilabel (14) & X-ray image \\
+\midrule
+COVID19CXRClassification & COVID19CXR & Multiclass (3) & X-ray image \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Cardiology Detection Tasks}
+
+Cardiology detection tasks identify specific cardiac conditions from ECG recordings. Each task targets a clinically relevant condition such as valve disease, conduction disorders, or arrhythmias. These binary classification tasks enable automated ECG interpretation and can serve as diagnostic support tools or screening mechanisms in primary care settings.
+
+\begin{table*}[htbp]
+\centering
+\caption{Cardiology Detection Tasks in PyHealth}
+\label{tab:cardiology_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Condition Detected} \\
+\midrule
+cardiology\_isAR\_fn & Cardiology & Binary & Aortic Regurgitation \\
+\midrule
+cardiology\_isBBBFB\_fn & Cardiology & Binary & Bundle Branch Block / Fascicular Block \\
+\midrule
+cardiology\_isAD\_fn & Cardiology & Binary & Atrial Disorders \\
+\midrule
+cardiology\_isCD\_fn & Cardiology & Binary & Conduction Disorders \\
+\midrule
+cardiology\_isWA\_fn & Cardiology & Binary & Wolf-Parkinson-White / Arrhythmias \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Genomics and Cancer Tasks}
+
+Genomics and cancer tasks predict clinically relevant outcomes from genetic and molecular data. These include classifying the pathogenicity of genetic variants, estimating tumor mutation burden, and predicting patient survival based on genomic profiles. Such tasks advance precision oncology by enabling risk stratification and treatment selection based on molecular characteristics.
+
+\begin{table*}[htbp]
+\centering
+\caption{Genomics and Cancer Tasks in PyHealth}
+\label{tab:genomics_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Input Features} \\
+\midrule
+CancerSurvivalPrediction & TCGA-PRAD & Binary & mutations, age, Gleason score \\
+\midrule
+CancerMutationBurden & TCGA-PRAD & Binary & mutations, age \\
+\midrule
+VariantClassificationClinVar & ClinVar & Multiclass (5) & gene\_symbol, variant\_type, chromosome \\
+\midrule
+MutationPathogenicityPrediction & COSMIC & Binary & gene\_name, mutation\_description, primary\_site \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Other Specialized Tasks}
+
+Additional specialized tasks address diverse healthcare applications including benchmark evaluations, medical coding from clinical notes, patient record linkage, and heart sound classification. These tasks demonstrate PyHealth's versatility across different healthcare informatics problems beyond traditional clinical prediction.
+
+\begin{table*}[htbp]
+\centering
+\caption{Other Specialized Tasks in PyHealth}
+\label{tab:other_tasks}
+\begin{tabularx}{\textwidth}{Y l l Y}
+\toprule
+\textbf{Task} & \textbf{Dataset} & \textbf{Output} & \textbf{Description} \\
+\midrule
+BenchmarkEHRShot & EHRShot & Various & 15 benchmark tasks \\
+\midrule
+BMDHSDiseaseClassification & BMD-HS & Multilabel (4) & Heart valve disease (AS, AR, MR, MS) \\
+\midrule
+SurvivalPreprocessSupport2 & Support2 & Survival & Survival outcome preprocessing \\
+\midrule
+MedicalTranscriptionsClassification & MTSamples & Multiclass & Medical specialty from transcription \\
+\midrule
+MIMIC3ICD9Coding & MIMIC-III & Multilabel & ICD-9 code prediction from notes \\
+\midrule
+patient\_linkage\_mimic3\_fn & MIMIC-III & Linkage & Patient record linkage \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{PyHealth Models} \label{appdx: models}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PyHealth implements a comprehensive collection of machine learning and deep learning models tailored for healthcare applications. The model library spans general-purpose sequence models adapted for medical data, healthcare-specific architectures designed for clinical prediction tasks, specialized drug recommendation models that incorporate pharmacological knowledge, and auxiliary models for generation, graph learning, and transfer learning. All models follow a unified API that enables consistent training, evaluation, and deployment workflows.
+\begin{figure*}[h]
+    \centering
+    \includegraphics[width=1.0\textwidth]{figs/PyHealthModelExample.drawio.png}
+    \caption{\textbf{PyHealth 2.0 Models.}  PyHealth offers examples of modular model layers like the StageNetLayer (a) as well as custom models like StageNet (b), and even LLMs for social determinants of health extraction (c) \citep{guevara2024sdoh, landes2025integrationlargelanguagemodels_sdoh}. In this case, PyHealth's model class makes very little assumptions on what's allowed for model usage beyond requirements in documentation as shown by the LLM wrapper (c). However, for direct use with pre-existing dataloaders and the built-in trainer, we highly recommend users to follow a more strict forward() operation where users are recommended to return the predictions and loss functions of their models (b) and more closely follow schema requirements made from PyHealth tasks here. }
+    \label{fig: modeling example}
+   \vspace{-0.3cm}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of PyHealth Model Categories}
+\label{tab:model_overview}
+\begin{tabularx}{\textwidth}{lcp{0.6\textwidth}}
+\toprule
+\textbf{Model Category} & \textbf{Count} & \textbf{Description} \\
+\midrule
+General Sequence Models & 5 & RNN, Transformer, CNN, TCN, and MLP architectures for general healthcare prediction \\
+\midrule
+Healthcare-Specific & 10 & Models designed specifically for EHR and clinical data including RETAIN, StageNet, AdaCare, and ConCare \\
+\midrule
+Drug Recommendation & 4 & Specialized models for safe medication combination recommendation with DDI constraints \\
+\midrule
+Specialized Models & 9 & Graph neural networks, generative models, LLM-based classifiers, and pre-trained vision/language models \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{General Sequence Models}
+
+General sequence models provide foundational architectures for processing temporal healthcare data. These models can be applied across different prediction tasks and data modalities. Recurrent neural networks (RNNs) capture temporal dependencies in patient visits, Transformers leverage attention mechanisms for long-range interactions, convolutional neural networks (CNNs) extract local patterns from signals and images, temporal convolutional networks (TCNs) offer efficient sequence modeling, and multi-layer perceptrons (MLPs) serve as baseline classifiers.
+
+\begin{table*}[htbp]
+\centering
+\caption{General Sequence Models in PyHealth}
+\label{tab:general_models}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Model} & \textbf{Architecture} & \textbf{Task Types} & \textbf{Reference} \\
+\midrule
+RNN & Recurrent Neural Network (GRU/LSTM/Vanilla) & Classification, Regression & \cite{hochreiter1997lstm,cho2014gru} \\
+\midrule
+Transformer & Self-attention based encoder & Classification, Regression & \cite{vaswani2017transformer} \\
+\midrule
+CNN & Convolutional Neural Network & Signal/Image tasks & \cite{lecun1998cnn} \\
+\midrule
+TCN & Temporal Convolutional Network & Sequence tasks & \cite{bai2018tcn} \\
+\midrule
+\cite{rumelhart1986learning}\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Healthcare-Specific Models}
+
+Healthcare-specific models incorporate domain knowledge and specialized architectures designed for clinical data characteristics. RETAIN provides interpretable predictions through reverse-time attention, StageNet captures disease progression stages, AdaCare and ConCare adapt feature importance based on patient context, GRASP leverages patient similarity graphs, Agent employs multi-agent reinforcement learning, Deepr applies CNNs to medical record sequences, and SparcNet and ContraWR handle physiological signals with sparse convolutions and contrastive learning respectively.
+
+\begin{table*}[htbp]
+\centering
+\caption{Healthcare-Specific Models in PyHealth}
+\label{tab:healthcare_models}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Model} & \textbf{Description} & \textbf{Task Types} & \textbf{Reference} \\
+\midrule
+RETAIN & Reverse Time Attention Model with interpretable attention & Prediction & \cite{choi2016retain} \\
+\midrule
+StageNet & Stage-aware neural network for health risk prediction & Prediction & \cite{gao2020stagenet} \\
+\midrule
+StageAttentionNet & StageNet with Multi-Head Attention between SA-LSTM and CNN & Prediction & Extended StageNet \\
+\midrule
+AdaCare & Adaptive feature importance calibration for EHR & Prediction & \cite{ma2020adacare} \\
+\midrule
+ConCare & Context-aware health status representation learning & Prediction & \cite{ma2020concare} \\
+\midrule
+GRASP & Graph-based patient similarity with clustering & Prediction & \cite{zhang2021grasp} \\
+\midrule
+Agent & Dr. Agent - Multi-agent RL with dynamic skip connections & Prediction & \cite{gao2020agent} \\
+\midrule
+Deepr & CNN for medical records with max pooling & Prediction & \cite{nguyen2017deepr} \\
+\midrule
+SparcNet & Sparse CNN for EEG signals & Signal & \cite{jing2023sparcnet} \\
+\midrule
+ContraWR & Contrastive learning for waveform recognition & Signal & \cite{yang2023contrawr} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Drug Recommendation Models}
+
+Drug recommendation models address the complex problem of suggesting safe and effective medication combinations. SafeDrug incorporates drug-drug interaction (DDI) knowledge graphs with dual molecular encoders, GAMENet uses graph-augmented memory networks to capture medication dependencies, MICRON models medication changes with recurrent residual connections, and MoleRec leverages molecular substructure representations for improved generalization across drug vocabularies.
+
+\begin{table*}[htbp]
+\centering
+\caption{Drug Recommendation Models in PyHealth}
+\label{tab:drug_models}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Model} & \textbf{Description} & \textbf{Task Type} & \textbf{Reference} \\
+\midrule
+SafeDrug & Safe drug recommendation with DDI knowledge graph & Drug Rec. & \cite{yang2021safedrug} \\
+\midrule
+GAMENet & Graph Augmented Memory Network for drug recommendation & Drug Rec. & \cite{shang2019gamenet} \\
+\midrule
+MICRON & Change-aware drug recommendation with DDI & Drug Rec. & \cite{yang2021micron} \\
+\midrule
+MoleRec & Molecular structure-aware drug recommendation & Drug Rec. & \cite{yang2023molerec} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Specialized Models}
+
+Specialized models extend PyHealth's capabilities to additional domains and methodologies. SdohClassifier applies large language models with LoRA fine-tuning for social determinants of health extraction, MedLink performs patient record linkage, VAE and GAN enable generative modeling, GAT and GCN provide graph neural network implementations, TorchvisionModel wraps pre-trained computer vision models, and TransformersModel integrates HuggingFace language models including domain-specific variants like ClinicalBERT.
+
+\begin{table*}[htbp]
+\centering
+\caption{Specialized Models in PyHealth}
+\label{tab:specialized_models}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Model} & \textbf{Description} & \textbf{Task Type} & \textbf{Reference} \\
+\midrule
+SdohClassifier & LLM-based Social Determinants of Health classifier (Llama 3.1 + LoRA) & NLP & \cite{guevara2024sdoh} \\
+\midrule
+MedLink & Patient linkage across EHR systems & Linkage & Patient record matching \\
+\midrule
+LogisticRegression & Logistic regression baseline & Classification & Standard baseline \\
+\midrule
+VAE & Variational Autoencoder & Generation & \cite{kingma2014vae} \\
+\midrule
+GAN & Generative Adversarial Network & Generation & \cite{goodfellow2014gan} \\
+\midrule
+GAT & Graph Attention Network & Graph & \cite{velickovic2018gat} \\
+\midrule
+GCN & Graph Convolutional Network & Graph & \cite{kipf2017gcn} \\
+\midrule
+TorchvisionModel & Pretrained vision models (ResNet, etc.) & Image & torchvision models \\
+\midrule
+TransformersModel & HuggingFace Transformers integration & NLP/Multi & \cite{devlin2019bert,alsentzer2019clinicalbert} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+

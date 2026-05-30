@@ -1,0 +1,280 @@
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{PyHealth Data Processors} \label{appdx: processors}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PyHealth provides a modular system of data processors that transform raw healthcare data into model-ready representations. These processors handle diverse data modalities including sequences, images, signals, text, and structured tabular data. Each processor implements standardized interfaces for fitting vocabularies, encoding features, and batching samples, enabling seamless integration between datasets and models regardless of the underlying data format.
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of PyHealth Processor Categories}
+\label{tab:processor_overview}
+\begin{tabularx}{\textwidth}{lcp{0.6\textwidth}}
+\toprule
+\textbf{Processor Category} & \textbf{Count} & \textbf{Description} \\
+\midrule
+Sequence Processors & 5 & Handle temporal sequences of medical codes and nested structures \\
+\midrule
+Signal \& Image & 3 & Process physiological signals, audio, and medical images \\
+\midrule
+Label Processors & 4 & Encode prediction targets for classification and regression tasks \\
+\midrule
+Specialized Processors & 5 & Domain-specific processors for StageNet, multi-hot encoding, and raw data \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Sequence Processors}
+
+Sequence processors handle temporal medical data including visit sequences, medication histories, and longitudinal patient records. These processors build vocabularies from medical codes (diagnoses, procedures, drugs), perform tokenization, and create padded sequences suitable for recurrent and attention-based models. Nested processors handle hierarchical structures where each visit contains multiple codes, while deep nested processors support additional nesting levels for complex data representations.
+
+\begin{table*}[htbp]
+\centering
+\caption{Sequence Processors in PyHealth}
+\label{tab:sequence_processors}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Processor} & \textbf{Description} & \textbf{Use Cases} \\
+\midrule
+SequenceProcessor & Processes flat sequences of tokens/codes & Time series of single values, medication sequences \\
+\midrule
+NestedSequenceProcessor & Handles sequences of code sets (visits) & EHR visit sequences with multiple codes per visit \\
+\midrule
+NestedFloatsProcessor & Processes nested sequences with numerical values & Laboratory values, vital signs over visits \\
+\midrule
+DeepNestedSequenceProcessor & Three-level nesting for complex hierarchies & Drug recommendation with historical medication sets \\
+\midrule
+DeepNestedFloatsProcessor & Three-level nesting with float values & Multi-visit laboratory panels with multiple tests \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Signal and Image Processors}
+
+Signal and image processors prepare continuous waveforms and medical images for deep learning models. Signal processors handle EEG, ECG, and other physiological time series through resampling, segmentation, and normalization. Image processors load medical images, apply preprocessing transforms, and ensure consistent tensor formatting. Audio processors specifically handle phonocardiogram (heart sound) data with domain-specific preprocessing.
+
+\begin{table*}[htbp]
+\centering
+\caption{Signal and Image Processors in PyHealth}
+\label{tab:signal_image_processors}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Processor} & \textbf{Description} & \textbf{Use Cases} \\
+\midrule
+SignalProcessor & Processes 1D continuous signals & EEG, ECG, PPG waveforms \\
+\midrule
+AudioProcessor & Handles audio waveforms with specialized transforms & Heart sounds, respiratory sounds \\
+\midrule
+ImageProcessor & Loads and preprocesses medical images & Chest X-rays, CT scans, pathology slides \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Label Processors}
+
+Label processors encode prediction targets into appropriate formats for model training. They handle diverse output types including binary classification, multiclass problems with softmax, multilabel tasks where multiple labels can be active simultaneously, and continuous regression targets. These processors ensure consistent label representations across different tasks and datasets.
+
+\begin{table*}[htbp]
+\centering
+\caption{Label Processors in PyHealth}
+\label{tab:label_processors}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Processor} & \textbf{Description} & \textbf{Output Format} \\
+\midrule
+BinaryLabelProcessor & Binary classification labels & Single probability \\
+\midrule
+MultiClassLabelProcessor & Mutually exclusive class labels & Class index or one-hot vector \\
+\midrule
+MultiLabelProcessor & Multiple simultaneous labels & Binary vector for each class \\
+\midrule
+RegressionLabelProcessor & Continuous target values & Scalar or vector of floats \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Specialized Processors}
+
+Specialized processors address unique requirements of specific models or data formats. StageNet processors create tensor representations with stage-aware features for disease progression modeling. Multi-hot processors encode presence/absence patterns efficiently. Timeseries processors handle irregular temporal data with timestamps. Text processors prepare clinical notes and reports for language models, while raw processors pass data through unchanged for custom handling.
+
+\begin{table*}[htbp]
+\centering
+\caption{Specialized Processors in PyHealth}
+\label{tab:specialized_processors}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Processor} & \textbf{Description} & \textbf{Use Cases} \\
+\midrule
+StageNetProcessor & Stage-aware ICD code processing & StageNet model with disease progression \\
+\midrule
+StageNetTensorProcessor & Tensor representation for StageNet & Laboratory values with stage awareness \\
+\midrule
+MultiHotProcessor & Binary vector encoding of presence & Efficient code set representation \\
+\midrule
+TimeseriesProcessor & Irregular time series with timestamps & Vital signs, lab values with variable sampling \\
+\midrule
+TextProcessor & Clinical text preprocessing & Discharge summaries, radiology reports \\
+\midrule
+TensorProcessor & Generic tensor handling & Pre-processed numerical features \\
+\midrule
+RawProcessor & Pass-through without transformation & Custom preprocessing pipelines \\
+\midrule
+IgnoreProcessor & Placeholder for unused fields & Excluding fields from processing \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{PyHealth Interpretability Methods} \label{appdx: interpretability}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PyHealth implements a comprehensive suite of interpretability methods that explain model predictions through feature attribution and visualization techniques. These methods help clinicians and researchers understand which input features (e.g., specific diagnoses, lab values, or image regions) contribute most to predictions, enabling model validation, bias detection, and clinical insight discovery. The interpretability module supports both gradient-based and perturbation-based approaches across different data modalities, addressing the critical need for explainable AI in healthcare applications \cite{cina2025we_need_XAI}.
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of PyHealth Interpretability Methods}
+\label{tab:interpretability_overview}
+\begin{tabularx}{\textwidth}{lcp{0.6\textwidth}}
+\toprule
+\textbf{Method Category} & \textbf{Count} & \textbf{Description} \\
+\midrule
+Gradient-Based & 4 & Attribution through backpropagation of gradients \\
+\midrule
+Perturbation-Based & 2 & Attribution through input perturbations \\
+\midrule
+Attention-Based & 1 & Attribution from transformer attention mechanisms \\
+\midrule
+Visualization Tools & 4+ & Utilities for displaying and overlaying attributions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Gradient-Based Attribution Methods}
+
+Gradient-based methods compute feature importance by analyzing how model outputs change with respect to input features \cite{simonyan2014saliency}. These methods are computationally efficient and work well with differentiable models. Basic gradient saliency maps provide first-order approximations, while integrated gradients \cite{sundararajan2017integrated} and DeepLift \cite{shrikumar2017deeplift} offer more sophisticated attributions that satisfy desirable theoretical properties like completeness and sensitivity.
+
+\begin{table*}[htbp]
+\centering
+\caption{Gradient-Based Interpretability Methods in PyHealth}
+\label{tab:gradient_methods}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Method} & \textbf{Description} & \textbf{Key Properties} \\
+\midrule
+BasicGradientSaliencyMaps  \cite{simonyan2014saliency} & Computes input gradient magnitude & Fast, first-order approximation \\
+\midrule
+IntegratedGradients \cite{sundararajan2017integrated} & Path integral of gradients from baseline & Satisfies completeness axiom \\
+\midrule
+DeepLift \cite{shrikumar2017deeplift}& Backpropagates contributions relative to reference & Handles saturation, efficient \\
+\midrule
+GIM (Gradient Input Multiplication) \cite{edin2025gimimprovedinterpretabilitylarge_GIM} & Element-wise product of gradients and inputs & Highlights salient input regions \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Perturbation-Based Attribution Methods}
+
+Perturbation-based methods assess feature importance by observing how predictions change when inputs are masked or modified. LIME \cite{ribeiro2016lime} builds local linear approximations around individual predictions, while SHAP \cite{lundberg2017unifiedapproachinterpretingmodel_shap} computes Shapley values that provide game-theoretic optimal attributions. These methods are model-agnostic and can provide more faithful explanations at the cost of increased computational requirements. 
+
+\begin{table*}[htbp]
+\centering
+\caption{Perturbation-Based Interpretability Methods in PyHealth}
+\label{tab:perturbation_methods}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Method} & \textbf{Description} & \textbf{Key Properties} \\
+\midrule
+LimeExplainer & Local Interpretable Model-agnostic Explanations & Model-agnostic, local fidelity \\
+\midrule
+ShapExplainer & Shapley Additive exPlanations values & Theoretically optimal, consistent \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Attention-Based Attribution Methods}
+
+Attention-based methods leverage built-in attention mechanisms in transformer models to derive feature importance. Chefer relevance propagation specifically addresses how to properly propagate relevance through multi-layer transformers, combining attention weights with gradient information to provide accurate attributions for vision transformers and other attention-based architectures.
+
+\begin{table*}[htbp]
+\centering
+\caption{Attention-Based Interpretability Methods in PyHealth}
+\label{tab:attention_methods}
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+\textbf{Method} & \textbf{Description} & \textbf{Key Properties} \\
+\midrule
+CheferRelevance \cite{chefer2021genericattentionmodelexplainabilityinterpreting_attngrad} & Transformer-specific relevance propagation & Handles multi-head attention, layer propagation \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{PyHealth Uncertainty Quantification} \label{appdx: uncertainty}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PyHealth provides post-hoc uncertainty quantification methods that improve the reliability and trustworthiness of model predictions \cite{he2025survey}. The calibration module addresses two complementary aspects: probability calibration adjusts predicted probabilities to better reflect true confidence levels, while prediction set methods construct set-valued predictions with statistical coverage guarantees. These techniques are crucial for deploying healthcare AI systems in clinical settings where miscalibration can lead to harmful decisions.
+
+\begin{table}[htbp]
+\centering
+\caption{Overview of PyHealth Uncertainty Quantification Methods}
+\label{tab:uncertainty_overview}
+\begin{tabularx}{\textwidth}{lcp{0.6\textwidth}}
+\toprule
+\textbf{Method Category} & \textbf{Count} & \textbf{Description} \\
+\midrule
+Calibration Methods & 4 & Post-hoc probability calibration techniques \\
+\midrule
+Prediction Sets & 4 & Conformal prediction and set-valued classifiers \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Probability Calibration Methods}
+
+Probability calibration methods adjust model outputs to ensure that predicted probabilities accurately reflect empirical frequencies \cite{guo2017calibration}. Temperature scaling learns a single scalar parameter to recalibrate logits, histogram binning uses non-parametric binning strategies \cite{zadrozny2001calibration}, Dirichlet calibration employs matrix transformations with regularization \cite{kull2019dirichlet}, and KCal leverages kernel density estimation on learned embeddings for multiclass calibration \cite{lin2023kcal}. These methods require a held-out calibration set and can significantly improve clinical decision-making based on predicted probabilities.
+
+\begin{table*}[htbp]
+\centering
+\caption{Probability Calibration Methods in PyHealth}
+\label{tab:calibration_methods}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Method} & \textbf{Description} & \textbf{Modes} & \textbf{Reference} \\
+\midrule
+TemperatureScaling & Scalar temperature parameter for logit scaling & binary, multiclass, multilabel & \cite{guo2017calibration} \\
+\midrule
+HistogramBinning & Non-parametric binning of predictions & binary, multiclass, multilabel & \cite{zadrozny2001calibration} \\
+\midrule
+DirichletCalibration & Matrix transformation with regularization & multiclass & \cite{kull2019dirichlet} \\
+\midrule
+KCal & Kernel density estimation on embeddings & multiclass & \cite{lin2023kcal} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Prediction Set Methods}
+
+Prediction set methods provide set-valued predictions with statistical guarantees on coverage or error rates. Instead of outputting a single class, these methods return a set of plausible classes that contains the true label with high probability. LABEL \cite{sadinle2019label} and SCRIB \cite{lin2022scrib} offer complementary approaches with marginal and class-conditional coverage, FavMac \cite{lin2023favmac} handles multilabel scenarios with cost control, and CovariateLabel \cite{tibshirani2019conformal, laghuvarapu2023codrug} extends conformal prediction to handle distribution shift. These methods enable more conservative but reliable predictions in high-stakes clinical applications.
+
+\begin{table*}[htbp]
+\centering
+\caption{Prediction Set Methods in PyHealth}
+\label{tab:predictionset_methods}
+\begin{tabularx}{\textwidth}{l Y l Y}
+\toprule
+\textbf{Method} & \textbf{Description} & \textbf{Modes} & \textbf{Reference} \\
+\midrule
+LABEL & Least Ambiguous set-valued classifier & multiclass & \cite{sadinle2019label} \\
+\midrule
+SCRIB & Class-specific risk bounds with optimized thresholds & multiclass & \cite{lin2022scrib} \\
+\midrule
+FavMac & Value-maximizing sets with cost control & multilabel & \cite{lin2023favmac} \\
+\midrule
+CovariateLabel & Conformal prediction under covariate shift & multiclass & \cite{tibshirani2019conformal, laghuvarapu2023codrug} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% Note: Add the following to your main document to include bibliography:
+% \bibliographystyle{plain}  % or your preferred style
+% \bibliography{PyHealth_Appendix/references}

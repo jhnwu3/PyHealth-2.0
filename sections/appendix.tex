@@ -1,0 +1,147 @@
+\section{Implementation Details}
+All code is shared in the supplementary material, specifically with our Pandas and PyHealth 1.16 comparisons. We share our code through \url{https://anonymous.4open.science/r/PyHealth-CB8D/}, and recommend installing PyHealth 1.16 through \texttt{pip install pyhealth==1.16}. To reimplement our MEDS baseline, please install \texttt{meds\_etl} and \texttt{meds\_reader} through \texttt{pip install meds\_etl meds\_reader} respectively. For MEDS\_etl, we use the default settings as denoted by their GitHub settings, which assumes 100 shards for caching. We vary the number of processors in conjunction with our framework to better understand how each framework scales across different compute levels. 
+
+\section{Explicit Benchmark Numbers for ML Task Processsing} \label{appdx: pyhealth table perf}
+We present exact performance numbers here for our three performance benchmarks from loading all of the raw data to final task processing in Tables \ref{tab:drug-benchmark-perf}, \ref{tab:los-benchmark-perf}, and \ref{tab:mortality-benchmark-perf}. We observe that PyHealth 2.0 exhibits the lowest peak memory usage while generally being comparable or even faster than PyHealth 1.16's approach despite PyHealth 1.16 loading everything in memory for parallel processing.
+\begin{table}[h]
+\centering
+\caption{Performance comparison for in-hospital mortality prediction on MIMIC-IV.
+Wall time in seconds, memory in GB. Best results per metric in bold.
+$\dagger$\,PyHealth~2.0 laptop rows benchmarked at 4 and 8 workers only.}
+\label{tab:mortality-benchmark-perf}
+\small
+\begin{tabular}{l|ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{5}{c}{\textbf{Number of Workers}} \\
+& 1 & 4 & 8 & 12 & 16 \\
+\midrule
+\multicolumn{6}{l}{\textit{Wall Time (seconds)}} \\
+Pandas                                  & 93,708          & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} \\
+PyHealth 1.16                           & \textbf{6,841}  & 3,174          & 2,543          & \textbf{2,295} & \textbf{2,235} \\
+MEDS                                    & 17,202          & 10,672         & 10,117         & 10,707         & 9,694          \\
+PyHealth 2.0 (Large WS)                 & 17,671          & 4,605          & 2,975          & 2,551          & 2,385          \\
+PyHealth 2.0 (MacBook Pro M2 Pro)$\dagger$ & ---          & \textbf{2,010} & \textbf{1,357} & ---            & ---            \\
+PyHealth 2.0 (ASUS Zephyrus G16)$\dagger$ & ---          & 2,617          & 1,605          & ---            & ---            \\
+\midrule
+\multicolumn{6}{l}{\textit{Peak Memory (GB)}} \\
+Pandas                                  & 49.23           & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} \\
+PyHealth 1.16                           & 146.23          & 187.21         & 275.73         & 363.13         & 457.42         \\
+MEDS                                    & 58.07           & 60.00          & 61.48          & 61.62          & 65.19          \\
+PyHealth 2.0 (Large WS)                 & \textbf{17.48}  & 23.39          & 23.57          & \textbf{24.19} & \textbf{28.70} \\
+PyHealth 2.0 (MacBook Pro M2 Pro)$\dagger$ & ---          & \textbf{5.31}  & \textbf{7.43}  & ---            & ---            \\
+PyHealth 2.0 (ASUS Zephyrus G16)$\dagger$ & ---          & 19.15          & 19.67          & ---            & ---            \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Performance comparison for drug recommendation on MIMIC-IV (excluding lab events). Wall time in seconds, memory in GB. Best results per metric in bold.}
+\label{tab:drug-benchmark-perf}
+\small
+\begin{tabular}{l|ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{5}{c}{\textbf{Number of Workers}} \\
+& 1 & 4 & 8 & 12 & 16 \\
+\midrule
+\multicolumn{6}{l}{\textit{Wall Time (seconds)}} \\
+Pandas & 4,725 & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} \\
+PyHealth 1.16 & \textbf{1,841} & 981 & 857 & 860 & 802 \\
+MEDS & 17,544 & 10,477 & 10,398 & 10,968 & 9,840 \\
+PyHealth 2.0 & 2,375 & \textbf{841} & \textbf{610} & \textbf{581} & \textbf{569} \\
+\midrule
+\multicolumn{6}{l}{\textit{Peak Memory (GB)}} \\
+Pandas & 10.41 & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} \\
+PyHealth 1.16 & 56.62 & 83.24 & 125.22 & 167.84 & 211.62 \\
+MEDS & 54.45 & 61.66 & 66.47 & 65.26 & 70.72 \\
+PyHealth 2.0 & \textbf{6.63} & \textbf{8.86} & \textbf{11.80} & \textbf{15.04} & \textbf{18.50} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Performance comparison for length of stay prediction on MIMIC-IV (excluding lab events). Wall time in seconds, memory in GB. Best results per metric in bold.}
+\label{tab:los-benchmark-perf}
+\small
+\begin{tabular}{l|ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{5}{c}{\textbf{Number of Workers}} \\
+& 1 & 4 & 8 & 12 & 16 \\
+\midrule
+\multicolumn{6}{l}{\textit{Wall Time (seconds)}} \\
+Pandas & 10,269 & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} \\
+PyHealth 1.16 & \textbf{4,434} & \textbf{2,316} & 2,054 & 1,965 & 1,922 \\
+MEDS & 21,236 & 11,947 & 9,003 & 8,077 & 8,135 \\
+PyHealth 2.0 & 14,228 & 2,484 & \textbf{1,396} & \textbf{1,176} & \textbf{1,096} \\
+\midrule
+\multicolumn{6}{l}{\textit{Peak Memory (GB)}} \\
+Pandas & 11.40 & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} \\
+PyHealth 1.16 & 56.60 & 80.89 & 123.76 & 165.79 & 209.93 \\
+MEDS & 57.95 & 61.82 & 64.66 & 69.30 & 71.71 \\
+PyHealth 2.0 & \textbf{6.40} & \textbf{8.46} & \textbf{11.31} & \textbf{14.49} & \textbf{17.83} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dataloading and Caching Implementation Details} \label{appdx : dataloading and caching details}
+The dataloading pipeline consists of three cached stages: table-joining, task-transformation, processor-transformation. 
+
+Table-joining merges multiple CSVs into a single comprehensive event table. We use Dask \cite{rocklin2015dask} to join all tables due to its out-of-core joining and sorting capabilities, wrapped by Narwhals to ensure a consistent, Polars-like API for PyHealth. The output is sorted by \texttt{patient\_id} and cached as Parquet files, allowing downstream processes to utilize Parquet min-max statistics for faster grouping.
+
+Task-transformation groups events by \texttt{patient\_id} to create samples based on specific PyHealth tasks. We use Polars to process batches of 128 consecutive patients; this approach optimizes speed by leveraging data locality and row-group statistics while keeping the memory usage low. To prevent thread starvation in multi-worker settings, the Polars thread pool count is calibrated per worker. Resulting samples are cached in LitData binary format \cite{litdata2023}.
+
+Processor-transformation converts the generated samples into tensors. The output is cached in LitData binary format. During PyTorch training, we employ LitData's \texttt{StreamingDataset} \cite{litdata2023} to enable efficient data loading, subsampling, shuffling, and splitting.
+
+
+\section{Dataloading and Caching Performance Comparison} \label{appdx : dataloading and caching perf}
+In principle, most datasets are cached after processing, eliminating the high computational costs of initial data loading from raw .csv files. Once processed, iteratively exploring patient data and constructing new ML tasks becomes relatively fast. Table \ref{tab:cache_times_patient_data_access} examines the time required to join all MIMIC-IV \citep{johnson2023mimic4} tables and format them into patient representations with all events. Note that this excludes machine learning task feature engineering and filtering of patients without specific events.
+
+Remarkably, our naive Pandas solution proves remarkably fastest for table joins and caching, with relatively fast patient access times. Nonetheless, PyHealth 2.0 serves as the nearest competitive alternative. A key design change that leads to slower random patient access compared to its predecessor PyHealth 1.16 and related software MEDS\_reader \citep{steinberg2024meds_reader} is the elimination of patient index assumptions, removing fast-access maps of patient data. This design change accommodates imaging and signal datasets where patient IDs are not necessarily available. Compared to Pandas, PyHealth 2.0 stores much of the patient data on disk rather than directly in memory, resulting in slightly slower patient access times. Nevertheless, patient access times remain in the millisecond range, enabling fundamentally fast patient exploration. Future work could explore efficient patient data mapping strategies. This benchmark uses the same code structure shown in Table \ref{tab:loc_comparison}.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Dataloading, cache, and random patient access times.} *We note that part of our dataloading time with MEDS\_reader \citep{steinberg2024meds_reader} includes the conversion time from PyHealth 1.16, making it ultimately slower in this comparison to PyHealth 1.16. Nonetheless, patient access times are remarkably fast here in all cases, being measured in milliseconds. Please note that this patient random access time does not necessarily result in worse as all patients are loaded serially in training. }
+\label{tab:cache_times_patient_data_access}
+\resizebox{1.0\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& Pandas & PyHealth 1.16 & MEDS ETL + MEDS\_Reader & PyHealth 1.16 + MEDS\_Reader & PyHealth 2.0 \\
+\midrule
+Load \& Cache Time (s) & 740.97 & 3548.90 & 10117.04 & 3766.31* & 1093.38 \\
+Patient Access Time (ms) & 168.23 & 0.01 & 0.01 & 0.02 & 208.85 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+
+
+\section{Example Use Cases} \label{appdx: interp and multimodality}
+To demonstrate PyHealth 2.0's extensive feature set, we present qualitative examples showcasing major framework capabilities: (1) multimodal patient dataloading and (2) integrated interpretability and uncertainty quantification for model evaluation.
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figs/MultimodalPatientExample.drawio.png}
+    \caption{\textbf{PyHealth 2.0 directly supports loading multimodal data.} With effectively only 5 lines of code, PyHealth 2.0 now supports the ability to work with (b) structured EHR codes, (c) biosignals, (d) clinical notes, (e) and X-rays on MIMIC-IV data \citep{johnson2023mimic4}. }
+    \label{fig:multimodal data loading}
+   \vspace{-0.3cm}
+\end{figure*}
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figs/ExampleShowcase.drawio.png}
+    \caption{\textbf{PyHealth 2.0 supports various interpretability and uncertainty quantification deployment techniques.} To produce our results (a), we import PyHealth (b), train our model (c), finish conformal prediction (d), and run an interpretability visualization (e).}
+    \vspace{-0.5cm}
+    \label{fig:cxr_example}
+\end{figure*}
+
+\textbf{Multimodal dataloading.} In Figure \ref{fig:multimodal data loading}, we show how we can construct a dataset and explore an entire patient's extensive profile in MIMIC-IV. The MIMIC4Dataset.set\_task() function is called on the MultiModalMortalityPrediction task object here, generating a sequence of multimodal events that quickly enables us to generate the visualizations in the rest of Figure \ref{fig:multimodal data loading}.
+
+\textbf{Interpretability and uncertainty quantification.} We fine-tune a Vision Transformer (ViT) on the COVID-19 Chest X-ray dataset \citep{cohen2020covid19cxr} to illustrate PyHealth's capacity for deeper model evaluation beyond standard predictive metrics. Clinical X-ray classification demands interpretable predictions to support diagnostic decision-making, while uncertainty quantification provides theoretical guarantees essential for building deployment trust. We configure conformal prediction with $\alpha=0.01$ and evaluate empirical coverage through \texttt{pyhealth.metrics}. Subsequently, we apply \texttt{pyhealth.interpretability} to analyze the fine-tuned ViT's decision-making robustness.
+
+\textbf{Conformal interpretability results.} Our vanilla conformal prediction \citep{angelopoulos2023conformal, papadopoulos2007conformal} achieves approximately 99\% empirical coverage on the test set, consistent with the configured $\alpha=0.01$ miscoverage rate. However, interpretability analysis using AttentionGrad \citep{chefer2021genericattentionmodelexplainabilityinterpreting_attngrad} reveals spurious feature dependence: the ViT incorrectly predicts "lung opacity" for a normal patient X-ray by primarily attending to annotation text in the image corner rather than anatomical features. While the conformal predictor correctly captures the ground truth as the second-most-likely class, the attention maps confirm reliance on spurious correlations here.
+\input{sections/appendix_performance_tables}
+% just general documentation overview stuff in case anyone actually cares.
+\input{sections/appendix_datasets_models_task}
+\clearpage
+\input{sections/appendix_processors_uq_interp}

@@ -1,0 +1,50 @@
+\section{Related Works} \label{sec:related works}
+\begin{table*}[h]
+\centering
+\caption{\textbf{Comparison of Healthcare AI Frameworks.}
+``Dynamically Scalable to Consumer Hardware'' refers specifically to datasets
+that exceed the memory capacity of standard machines; frameworks without this
+support may still process large datasets given sufficient RAM on a workstation.
+Clinical imaging datasets often contain lightweight metadata files such that
+reading from disk occurs by design, meaning the memory footprint is usually
+quite small. In contrast, clinical EHR datasets contain massive tables that
+surpass memory constraints on even sizable workstations, which require further
+engineering practices. For examples of unified multimodal data support,
+interpretability, and uncertainty quantification, please see
+Appendix~\ref{appdx: interp and multimodality}.}
+\label{tab:framework_comparison}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Feature} & \textbf{PyHealth 1.16} & \textbf{MEDS} & \textbf{Zensols} & \textbf{MonAI} & \textbf{PyHealth 2.0} \\
+\midrule
+Reproducibility Focused & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+Biosignals & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} \\
+EHR & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} \\
+Clinical Text & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+Clinical Imaging & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+Unified Multimodal Data Support & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} \\
+Large Selection of Models & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+Interpretability & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+Uncertainty Quantification & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} \\
+Programming API Only & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+End to End Pipelines & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{ForestGreen}{\checkmark} \\
+Dynamically Scalable to Consumer Hardware & \textcolor{red}{\ding{55}} & \textcolor{ForestGreen}{\checkmark} & \textcolor{red}{\ding{55}} & \textcolor{red}{\ding{55}}\textsuperscript{*} & \textcolor{ForestGreen}{\checkmark} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+PyHealth is not the only healthcare AI toolkit available for wider use. PyHealth 2.0's design draws inspiration from the broader healthcare AI reproducibility community, and we acknowledge these contributions while highlighting PyHealth's distinct design philosophy and interoperability with existing frameworks. We provide an overview of the differences of PyHealth 2.0 with respect to many other health AI frameworks in Table \ref{tab:framework_comparison}.
+
+\textbf{Other Health AI Frameworks.} Several specialized frameworks address different aspects of healthcare AI development. The \textbf{MEDS ecosystem} \citep{mcdermott2025meds} provides a suite of modular tools for developing and benchmarking models on longitudinal EHR data, operating as a network of interoperable packages linked by a common event stream data standard. Notable components include ACES for automatic cohort extraction \citep{xu2024aces} and MEDS-tab for automated baseline training of tabular models \citep{oufattole2024meds_tab}. \textbf{MONAI} \citep{cardoso2022monai} specializes in clinical imaging, offering tools for segmentation, classification, and generative modeling of medical images. \textbf{Zensols} \cite{landes2023deepzensols} focuses on rapid reproduction of traditional clinical NLP models for text-based clinical problems.
+
+PyHealth distinguishes itself through its flexibility and scope. By adopting a highly flexible event stream format \cite{arnrich2024medical_meds_standard}, PyHealth maintains fundamental interoperability with these frameworks while offering unique advantages. Unlike MEDS's focus on longitudinal structured EHR data \citep{mcdermott2025meds}, MONAI's specialization in imaging \citep{cardoso2022monai}, or Zensols's emphasis on text \cite{landes2023deepzensols}, PyHealth's lack of datatype assumptions enables seamless integration of any combination of signals, clinical notes, lab events, structured medical codes, and images. Additionally, PyHealth requires only Python knowledge, eliminating the need to learn separate definition schemas such as those required by tools like ACES \citep{xu2024aces}.
+
+\textbf{Data Standards.} PyHealth makes no assumptions on data standards, and its flexible internal data structures support integration with multiple established clinical data standards. Common data models like OMOP \citep{reinecke2021usage_omop}, FHIR \citep{bender2013hl7_fhir}, i2b2 \citep{murphy2010serving_i2b2}, and PCORNet \citep{forrest2021pcornet} exist to standardize clinical vocabularies and longitudinal data storage across different institutions, making it easier to transfer models and perform data analysis across different institutions. PyHealth currently supports the OMOP standard directly while other data standards can be adapted without difficulty.
+
+\textbf{Benchmarks.} Other software focus on benchmarking clinical models. YAIB \citep{vandewater2024icubenchmarkflexiblemulticenter_YAIB}, EHR-PT \citep{mcdermott2021comprehensive_ehr_pt}, and a Multitask Clinical Benchmark \citep{harutyunyan2019multitask_clinical_bench} were constructed to standardize model performance benchmarking across popular clinical datasets. We note that PyHealth models are compatible with the majority of these benchmarks. One crucial differentiator here is that the PyHealth API enables easy modifications to existing defined benchmarks, making it flexible for a variety of clinical needs. As a key consequence, PyHealth can also be leveraged to quickly reproduce each of these benchmarks. Furthermore, PyHealth's evaluation goes beyond performance benchmarking, supporting model interpretability and uncertainty quantification, post-hoc analyses that enable a deeper look within a clinical model. 
+
+\textbf{What Makes PyHealth Different.} PyHealth's design philosophy centers on \textit{comprehensiveness}: providing a unified framework that integrates diverse data modalities, model architectures, and analytical frameworks within a single cohesive system. This comprehensive approach offers several key advantages. First, researchers can work with multiple data types—structured EHR events, clinical notes, medical images, time series signals—without switching between specialized frameworks or managing complex dependency chains. Second, the unified API eliminates the overhead of learning multiple tools or reconciling different data formats across frameworks, allowing researchers to focus on model development rather than infrastructure. Third, by maintaining compatibility with established standards (OMOP \citep{reinecke2021usage_omop}, FHIR \citep{bender2013hl7_fhir}) and interoperability with existing tools (MEDS \citep{mcdermott2025meds}, MONAI \citep{cardoso2022monai}), PyHealth enables integration into existing workflows while providing the convenience of a single, actively-maintained package.
+
+As a comprehensive yet modular framework, PyHealth delivers integrated benefits spanning the complete modeling pipeline: optimized data processing, streamlined baseline reproduction, model interpretability tools, and uncertainty quantification methods. The open-source PyHealth community further strengthens this ecosystem through active peer-reviewed research that validates each contribution to the software package. Ultimately, PyHealth 2.0 provides a comprehensive suite of APIs that enables users to rapidly develop reproducible clinical models directly in their coding environments, facilitating adoption in both research and production settings. 
+%Move table of comparison of frameworks to related works section.

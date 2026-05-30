@@ -1,0 +1,84 @@
+\section{Results} \label{sec:results}
+\textbf{PyHealth 2.0 offers substantial improvements over PyHealth 1.16 in functionality and accessibility.}
+To drive adoption, a software repository must provide compelling capabilities that justify its use. As discussed in Table \ref{tab:framework_comparison}, PyHealth 2.0 introduces several key advantages over existing healthcare AI frameworks. Unlike MEDS \citep{mcdermott2025meds}, MonAI \citep{cardoso2022monai}, and PyHealth 1.16 \citep{yang2023pyhealth}, it supports true multimodal data integration—combining images, biosignals, structured codes, and clinical notes within a single dataloader. This enables researchers to explore richer feature combinations in their clinical pipelines.
+
+Beyond data handling, PyHealth 2.0 provides an expanding model library and comprehensive post-hoc deployment tools including interpretability and uncertainty quantification. The updated toolkit scales dynamically across different hardware configurations. Most significantly, PyHealth 2.0 addresses the memory management issues identified by \citet{steinberg2024meds_reader} in PyHealth 1.16, enabling users to train clinical predictive models on consumer-grade hardware where memory is limited.
+
+\textbf{Performance Benchmarking Setup.} To demonstrate the performance benefits of PyHealth 2.0, we benchmark on MIMIC-IV version 2.2 \citep{johnson2023mimic4} using an AMD EPYC 7513 32-core processor workstation with 1TB of RAM. This dataset contains 315,460 patients, 454,324 admissions, 5,006,884 diagnosis codes, 704,124 procedure codes, 124,342,638 lab events, and 669,186 drug codes. We evaluate three tasks: mortality prediction (using lab events and ICD codes), drug recommendation, and length-of-stay prediction. Each task requires joining multiple tables and iteratively extracting patients who have all necessary events. Of these, mortality prediction is the most expensive in both time and memory due to its use of lab events.
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=1.0\textwidth]{figs/pyhealth_benchmark.png}
+    \caption{\textbf{PyHealth 2.0 delivers efficient scaling across machines.} We benchmark
+    PyHealth 2.0 against PyHealth 1.16, MEDS, and a naive Pandas baseline --- each
+    processing raw MIMIC-IV \citep{johnson2023mimic4} \texttt{.csv} files through to
+    trainable tensor formats --- across three tasks: (a) labevents-based mortality
+    prediction, (b) drug recommendation, and (c) length of stay prediction. All baselines
+    and the Large Workstation (WS, NAS, DDR4) runs use a server-class machine; panel~(a)
+    additionally reports PyHealth~2.0 results on a MacBook Pro M2~Pro (16\,GB) and an
+    ASUS Zephyrus G16 (32\,GB DDR5). PyHealth~2.0 achieves up to 39$\times$ speedup over
+    naive Pandas and remains comparable to or faster than PyHealth~1.16 on wall time.
+    Crucially, PyHealth~2.0 running on a consumer MacBook Pro M2~Pro consumes over
+    35$\times$ less peak memory than PyHealth~1.16 on a server-class workstation,
+    a platform that previously required dedicated server infrastructure now fits
+    comfortably within a 16\,GB laptop memory budget. This is enabled by multi-worker
+    sharding via Dask~\citep{rocklin2015dask} and Polars~\citep{nahrstedt2024empirical_polars},
+    which keep memory consumption nearly constant as worker count scales. Exact numbers
+    are provided in Appendix~\ref{appdx: pyhealth table perf}.
+    $\dagger$\,Pandas, PyHealth~1.16, and MEDS are benchmarked on the WS only.}
+    \label{fig:pyhealth_performance}
+\end{figure*}
+
+\textbf{PyHealth 2.0 scales efficiently from laptops to large compute clusters.}
+Addressing the reproducibility crisis requires lowering barriers to entry for training clinical AI models. PyHealth 2.0 achieves this through substantial performance improvements: task processing scales more efficiently across multiple workers than PyHealth 1.16, using significantly less memory while better utilizing available CPU cores for data transformation. Critically, our benchmark demonstrates end-to-end efficiency—the system not only extracts patient cohorts but directly translates and caches data into trainable tensor formats, making subsequent task reuse instantaneous after initial processing. In Figure \ref{fig:pyhealth_performance}, PyHealth 2.0's memory usage remains relatively constant across worker counts, and is consistently faster at ML task processing than the naive Pandas approach and its previous PyHealth 1.16 version across the majority of worker counts across all three tasks. We observe that the more modular MEDS counterpart, which includes the use of two frameworks MEDS\_ETL and MEDS\_reader \citep{steinberg2024meds_reader}, while substantially more memory-efficient than PyHealth 1.16, trades this memory efficiency for less multi-core performance.
+
+\textbf{Consumer hardware outperforms server infrastructure with PyHealth 2.0.}
+A striking finding from our laptop task processing benchmarks is that PyHealth 2.0 running on a 16\,GB MacBook Pro M2 Pro is \emph{faster} on the labevents mortality task than our 32-core server workstation. This arises from three hardware factors: (1) the workstation accesses data over a NAS, introducing network I/O bottlenecks, whereas laptops read from local NVMe SSDs; (2) laptops offer higher memory bandwidth (unified LPDDR5/DDR5 vs.\ DDR4); and (3) PyHealth 2.0's sequential streaming workload is bottlenecked by single-core throughput, where modern consumer hardware excels. At 8 workers, the MacBook Pro completes the full labevents task in 1,357\,s—faster than PyHealth 1.16 at 16 workers (2,235\,s) on the server—while consuming a fraction of the memory. Researchers without dedicated server infrastructure can therefore achieve competitive or superior throughput on a standard laptop, substantially broadening access to clinical AI development.
+% have appendix table here for explicit numbers to have exact differences.
+
+\begin{table*}[h!]
+\centering
+\caption{\textbf{PyHealth 2.0 standardizes clinical pipeline deployment with
+fewer lines of code.} Compared to Pandas, PyHealth 1.16, and the MEDS
+ecosystem (MEDS\_etl \citep{mcdermott2025meds} and MEDS\_Reader
+\citep{steinberg2024meds_reader}), PyHealth 2.0 achieves the fewest lines for
+patient data exploration and a uniform 7-line initialization across all tasks.
+PyHealth 1.16 yields slightly fewer lines on ML tasks due to its functional
+(non-OOP) style; by contrast, PyHealth 2.0's OOP design assigns each task
+variant a \textbf{unique identifier} (the primary source of additional
+lines), which is essential for reproducibility and extensibility as tasks and
+modalities scale.
+\textbf{Bold}: lowest count per column;
+\textcolor{green}{$\downarrow$}: improvement over Pandas and MEDS.
+*Pre-implemented task logic accounts for most ML code savings; custom tasks
+require only one additional function
+(Figure~\ref{fig:pyhealth_patient_data_task_construction}).}
+\label{tab:loc_comparison}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Patient Exploration & Mortality Prediction\textasteriskcentered{} & Length of Stay\textasteriskcentered{} & Drug Recommendation\textasteriskcentered{} \\
+\midrule
+Pandas               & 16           & 51           & 22           & 24           \\
+PyHealth 1.16        & 14           & \textbf{27}  & \textbf{14}  & \textbf{16}  \\
+MEDS ETL + MEDS\_Reader & 12        & 43           & 38           & 39           \\
+PyHealth 2.0         & \textbf{10} \textcolor{green}{$\downarrow$} & 34 \textcolor{green}{$\downarrow$} & 18 \textcolor{green}{$\downarrow$} & 23 \textcolor{green}{$\downarrow$} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\textbf{PyHealth 2.0 offers streamlined patient data exploration.} Exploring patient data in large disaggregated EHR datasets requires aggregating event data from multiple sources. This involves joining multiple tables, querying a specific patient, and loading each relevant event into a single data structure. Our updated PyHealth API has further streamlined patient data exploration, reducing the required code to aggregate all patient events for a given patient in MIMIC-IV \citep{johnson2023mimic4} from 14 lines in PyHealth 1.16 \citep{yang2023pyhealth} to only 10 in our 2.0 release, as shown in Table \ref{tab:loc_comparison} and Figure \ref{fig:pyhealth_patient_data_task_construction} (a). With a single .get\_events() call, users can explore all patient events from the specified tables lazy-loaded by the dataset object.
+
+\textbf{Defining a new reproducible ML task is straightforward with PyHealth.} A key goal in improving healthcare AI accessibility is reducing the complexity of defining tasks for downstream training. In Table \ref{tab:loc_comparison}, the number of lines of code to use an already-implemented task remains constant regardless of task type. To define a new task, only a single function call is required to leverage all optimized backend processing, as shown in Figure \ref{fig:pyhealth_patient_data_task_construction} (b). By standardizing how each task is called within the rest of the pipeline (Figure \ref{fig:pyhealth_patient_data_task_construction} (c)), users can rapidly prototype and experiment with different features for modeling purposes. In Appendix \ref{appdx: interp and multimodality}, we demonstrate how users can quickly define a mortality prediction task that incorporates all modalities within MIMIC-IV \citep{johnson2023mimic4}, including clinical notes, X-rays, lab events, and structured EHR codes. In  Appendix \ref{app:benchmarks}, we  show benchmark results across various healthcare ML tasks, uncertainty quantification methods, and interpretability approaches.
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=1.0\textwidth]{figs/PatientExplorationAndTaskConstruction.drawio.png}
+    \caption{\textbf{Defining your own PyHealth tasks.} (a) Exploring patient data is key to defining your own custom task. (b) Once a task class is defined, PyHealth 2.0's optimized backend can handle the rest of the efficient parallel data processing. The key approach here is that for any new task, only a single class call has to be defined, following the (c) same pipeline for generating each task here.  }
+    \label{fig:pyhealth_patient_data_task_construction}
+\end{figure*}
+
+
+% % If we have time before the deadline, we should for the BMS project.
+% \textbf{Interpretability Example.}
